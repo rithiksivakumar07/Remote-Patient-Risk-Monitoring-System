@@ -7,7 +7,7 @@
 
 **Controller:** ESP32 DevKit C V4
 
-**Author:** Rithik Sivakumar
+**Author:** S Rithik
 
 **Degree:** B.Tech – Information Technology
 
