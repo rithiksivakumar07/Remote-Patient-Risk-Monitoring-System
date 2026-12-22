@@ -1,0 +1,13 @@
+# Wokwi Library List
+# See https://docs.wokwi.com/guides/libraries
+
+# Automatically added based on includes:
+Adafruit GFX Library
+
+OneWire
+DallasTemperature
+U8g2_for_Adafruit_GFX
+Adafruit_SSD1306_72x40
+WiFi
+Adafruit MQTT Library
+ESP32Servo
