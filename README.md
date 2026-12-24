@@ -139,12 +139,20 @@ These results demonstrate simulation-based functionality. Physical hardware depl
 
 ```text
 Remote-Patient-Risk-Monitoring-System/
-├── sketch.ino
-├── diagram.json
-├── libraries.txt
-├── partitions.csv
-├── wokwi-project.txt
-├── README.md
+│
+├── Evidence/
+│   ├── 01_wokwi_circuit.png
+│   ├── 02_system_initialization.png
+│   ├── 03_freertos_execution.png
+│   ├── 04_offline_buffering.png
+│   ├── 05_wifi_connection_and_sampling.png
+│   ├── 06_medication_dosage_control.png
+│   ├── 07_bed_elevation_control.png
+│   ├── 08_dynamic_sampling_and_mqtt_test.png
+│   ├── 09_mqtt_reconnection_attempt.png
+│   ├── 10_oled_monitoring_display.png
+│   └── 11_adafruit_io_complete_dashboard.png
+│
 ├── docs/
 │   ├── ARCHITECTURE.md
 │   ├── ASSUMPTIONS.md
@@ -152,9 +160,27 @@ Remote-Patient-Risk-Monitoring-System/
 │   ├── SELF_ATTESTATION.md
 │   ├── TECHNICAL_REPORT.md
 │   └── WORKFLOW.md
-└── evidence/
-    └── Project validation screenshots
+│
+├── sketch.ino
+├── diagram.json
+├── libraries.txt
+├── partitions.csv
+├── wokwi-project.txt
+├── README.md
+└── .gitignore
 ```
+
+### Folder Description
+
+- **Evidence/** – Screenshots documenting the circuit, system initialization, FreeRTOS execution, monitoring modules, MQTT communication, and Adafruit IO dashboard.
+- **docs/** – Project architecture, workflow, technical report, bug log, assumptions, and self-attestation documentation.
+- **sketch.ino** – Main ESP32 application source code.
+- **diagram.json** – Wokwi circuit configuration.
+- **libraries.txt** – Required project libraries.
+- **partitions.csv** – ESP32 flash partition configuration.
+- **wokwi-project.txt** – Wokwi project configuration.
+- **README.md** – Project overview and execution instructions.
+- **.gitignore** – Excludes local and sensitive files from Git tracking.
 
 ## Author
 
