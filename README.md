@@ -104,6 +104,12 @@ The Adafruit IO dashboard includes eight live monitoring widgets and six histori
 
 Do not commit `secrets.h` or expose API keys in the repository.
 
+## Project Evidence
+
+Screenshots documenting system implementation and Wokwi simulation validation are available in the [`Evidence`](./Evidence/) folder.
+
+The evidence includes the complete circuit, FreeRTOS execution, patient and environmental monitoring, control modules, MQTT communication, offline buffering, and Adafruit IO dashboard.
+
 ## Validation
 
 The integrated project was tested using Wokwi. Validation included:
