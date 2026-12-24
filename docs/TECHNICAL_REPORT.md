@@ -96,7 +96,11 @@ SPIFFS provides local storage for patient and environmental records during MQTT 
 
 ## 6. System Implementation
 
-The project was implemented as six integrated tasks.
+The project was implemented as six integrated functional modules using an ESP32 microcontroller and FreeRTOS.
+
+The final application contains 12 FreeRTOS tasks responsible for patient monitoring, environmental monitoring, data distribution, alert handling, medical and facility dashboards, medication dosage control, bed elevation control, dynamic sampling, MQTT communication, and Wi-Fi connection management.
+
+The modules operate concurrently using FreeRTOS queues, synchronization mechanisms, and watchdog monitoring.
 
 ### 6.1 Task 1 – Multi-Sensor Expansion Using FreeRTOS
 
@@ -208,17 +212,42 @@ MQTT failure was simulated while the monitoring system continued operating. Pati
 
 A final targeted Wokwi test at a five-second sampling interval verified offline buffering and successful replay of four records in the recovery cycle.
 
+### 6.7 Integrated FreeRTOS Task Architecture
+
+The final implementation coordinates the following 12 FreeRTOS tasks:
+
+| Task | Responsibility |
+|---|---|
+| sensorTask | Patient sensor data acquisition |
+| environmentTask | Environmental data acquisition |
+| receiverTask | Patient data processing |
+| environmentReceiverTask | Environmental data processing |
+| alertTask | Alert condition monitoring |
+| medicalDashboardTask | Medical monitoring information |
+| facilityDashboardTask | Environmental and facility monitoring |
+| dosageControlTask | Medication dosage simulation |
+| bedElevationTask | Bed elevation control |
+| samplingControllerTask | Dynamic sampling management |
+| mqttTask | MQTT publishing and offline data handling |
+| wifiConnectionTask | Wi-Fi connection management |
+
+Patient and environmental information is transferred through their respective FreeRTOS queue structures and distribution queues.
+
+A serial mutex protects shared serial output, while task watchdog monitoring helps identify unresponsive task execution.
+
 ## 7. System Integration
 
-The six modules were integrated into one ESP32 application.
+The six modules were integrated into a unified ESP32 application.
 
-FreeRTOS queues provide communication between monitoring tasks and MQTT publishing tasks. Mutexes protect shared serial output. The watchdog monitors registered tasks.
+FreeRTOS queues provide communication between monitoring tasks and their respective processing and publishing tasks. Mutex protection is used for shared serial output, and watchdog monitoring supports task execution supervision.
 
-Patient and environmental information is published to Adafruit IO using separate feeds.
+Patient and environmental information is published to Adafruit IO through dedicated MQTT feeds. The combined flag feed communicates alert status.
 
-The combined flag feed communicates alert status.
+The Adafruit IO dashboard contains eight live monitoring feeds and six historical charts covering patient and environmental parameters.
 
-When MQTT is unavailable, the offline detection module stores records in SPIFFS. Following reconnection, stored records are replayed before normal live publishing continues.
+When MQTT communication becomes unavailable, the offline detection module stores patient and environmental records in SPIFFS. Following successful reconnection, buffered records are replayed to the corresponding cloud feeds, and normal live publishing resumes.
+
+The integrated application combines monitoring, local control, cloud communication, and offline data management within a single FreeRTOS-based system.
 
 ## 8. Testing and Validation
 
@@ -242,6 +271,26 @@ Testing was conducted using Wokwi simulation and the Adafruit IO dashboard.
 The final offline recovery test confirmed that records were buffered during simulated disconnection, replayed after reconnection, and followed by resumed live publishing.
 
 The system was validated through simulation; physical ESP32 deployment was not performed.
+
+### 8.1 Offline Recovery Validation
+
+A targeted Wokwi test was performed to validate offline data buffering and recovery.
+
+During simulated MQTT disconnection:
+
+- Patient and environmental monitoring continued.
+- Monitoring records were stored in SPIFFS.
+- The system maintained buffered records until communication recovery.
+
+After MQTT reconnection:
+
+- Buffered records were replayed.
+- A final targeted recovery test verified successful replay of four records.
+- Normal live MQTT publishing resumed.
+
+This test demonstrated the implemented offline buffering and recovery workflow within the simulation environment.
+
+The current replay mechanism may produce duplicate cloud entries if a partial replay fails and is retried. Exactly-once delivery has not been established.
 
 ## 9. Challenges and Solutions
 
@@ -271,13 +320,16 @@ The system was validated through simulation; physical ESP32 deployment was not p
 
 ## 10. Limitations
 
-- All sensor values are simulated.
-- The project was developed and validated in Wokwi.
+- All patient and environmental sensor readings are simulated.
+- The project was developed and validated using Wokwi.
 - Physical hardware testing has not been conducted.
-- Medication dosage adjustment is not a clinical decision system.
-- Bed elevation is a simulated servo operation.
+- Medication dosage adjustment is a software demonstration, not a clinical decision system.
+- Bed elevation is simulated using a servo motor.
 - The project is not certified for medical or clinical use.
-- Network and cloud availability depend on the simulation environment.
+- Partial offline replay failures may result in duplicate cloud records.
+- SPIFFS formatting after a mount failure may remove previously buffered records.
+- Persistence across physical power failures has not been independently validated.
+- Network and cloud availability depend on the simulation environment and external service availability.
 
 ## 11. Future Enhancements
 
