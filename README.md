@@ -4,9 +4,11 @@ An ESP32-based IoT patient monitoring and risk alert system developed using Free
 
 ## Project Overview
 
-The Remote Patient Risk Monitoring System is designed to demonstrate how embedded systems and IoT technologies can be combined to monitor simulated patient and environmental parameters.
+The Remote Patient Risk Monitoring System demonstrates how embedded systems and IoT technologies can be combined to monitor simulated patient and environmental parameters.
 
-The system uses multiple FreeRTOS tasks to handle sensor simulation, data processing, alerts, display updates, and MQTT communication concurrently. Data is published to Adafruit IO dashboards, while SPIFFS provides offline buffering when MQTT communication is unavailable.
+The ESP32 coordinates 12 FreeRTOS tasks responsible for sensor simulation, data processing, alerts, display updates, control functions, Wi-Fi management, and MQTT communication.
+
+Monitoring data is published to Adafruit IO dashboards, while SPIFFS provides local offline buffering when MQTT communication is unavailable.
 
 **Development and validation:** Wokwi ESP32 simulation.
 
@@ -33,7 +35,7 @@ The system uses multiple FreeRTOS tasks to handle sensor simulation, data proces
 
 ### 2. Dual-Role IoT Monitoring System
 - Separate medical and facility monitoring tasks.
-- Patient health parameters and environmental conditions distributed to dedicated dashboards.
+- Patient health parameters and environmental conditions distributed to dedicated monitoring tasks.
 - Alert-condition testing for abnormal readings.
 
 ### 3. Smart Medication Dosage Adjustment System
@@ -63,13 +65,15 @@ The system uses multiple FreeRTOS tasks to handle sensor simulation, data proces
 
 ## System Architecture
 
-The ESP32 runs concurrent FreeRTOS tasks for sensor simulation, monitoring, alert handling, display updates, and MQTT communication.
+The ESP32 runs 12 concurrent FreeRTOS tasks for monitoring, data processing, alert handling, local control, display updates, Wi-Fi management, and MQTT communication.
 
-Patient and environmental data are distributed through queues. MQTT publishes the readings to Adafruit IO. When MQTT communication is unavailable, records are buffered locally using SPIFFS and replayed after reconnection.
+Patient and environmental information is transferred through FreeRTOS queues. A mutex protects shared serial output, while watchdog monitoring supports task execution supervision.
+
+MQTT publishes monitoring data to Adafruit IO. When MQTT communication is unavailable, patient and environmental records are buffered locally using SPIFFS and replayed after reconnection.
 
 ## Adafruit IO Monitoring
 
-The system publishes simulated patient and environmental readings to the following feeds:
+The system publishes simulated patient and environmental readings through eight live monitoring feeds.
 
 **Patient monitoring**
 - Body temperature
@@ -80,9 +84,11 @@ The system publishes simulated patient and environmental readings to the followi
 **Environmental monitoring**
 - Room temperature
 - Air quality index
-- Oxygen level
+- Ambient oxygen level
 
 A combined flag feed is also used for alert status.
+
+The Adafruit IO dashboard includes eight live monitoring widgets and six historical charts for observing measurement trends.
 
 ## Running the Simulation
 
@@ -100,9 +106,9 @@ Do not commit `secrets.h` or expose API keys in the repository.
 
 ## Validation
 
-The integrated project was tested in Wokwi. Validation included:
+The integrated project was tested using Wokwi. Validation included:
 
-- FreeRTOS task and queue operation.
+- FreeRTOS task creation and queue operation.
 - Queue saturation and mutex behaviour.
 - Simulated patient and environmental alert conditions.
 - Dosage adjustment and bed elevation controls.
@@ -110,6 +116,7 @@ The integrated project was tested in Wokwi. Validation included:
 - MQTT disconnection simulation.
 - SPIFFS offline buffering and record replay.
 - MQTT reconnection and resumption of live publishing.
+- Adafruit IO feed and dashboard updates.
 
 These results demonstrate simulation-based functionality. Physical hardware deployment and clinical validation are outside the scope of this project.
 
@@ -118,6 +125,8 @@ These results demonstrate simulation-based functionality. Physical hardware depl
 - Sensor readings are simulated in Wokwi.
 - Medication dosage adjustment is a software demonstration, not a medical recommendation or real medication control.
 - Bed elevation is simulated using a virtual servo.
+- Partial offline replay failures may result in duplicate cloud records when previously published records are retried.
+- Persistence across physical power failures has not been independently validated.
 - The system has not been validated for clinical or real-world patient-care use.
 
 ## Repository Structure
@@ -129,7 +138,16 @@ Remote-Patient-Risk-Monitoring-System/
 ├── libraries.txt
 ├── partitions.csv
 ├── wokwi-project.txt
-└── README.md
+├── README.md
+├── docs/
+│   ├── ARCHITECTURE.md
+│   ├── ASSUMPTIONS.md
+│   ├── BUG_LOG.md
+│   ├── SELF_ATTESTATION.md
+│   ├── TECHNICAL_REPORT.md
+│   └── WORKFLOW.md
+└── evidence/
+    └── Project validation screenshots
 ```
 
 ## Author
