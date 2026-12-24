@@ -166,8 +166,7 @@ Remote-Patient-Risk-Monitoring-System/
 ├── libraries.txt
 ├── partitions.csv
 ├── wokwi-project.txt
-├── README.md
-└── .gitignore
+└── README.md
 ```
 
 ### Folder Description
